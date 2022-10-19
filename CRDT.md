@@ -11,3 +11,52 @@
 ## RGA
 
 ### RADT
+
+**RADT**
+* ADT의 확장된 형태이며, 특정 작업(OPTYPE)의 집합을 가진 자료구조
+* RADT의 상태를 수정하는 작업에 사건적 일관성을 보장
+* 이를 위해 로컬과 원격 알고리즘이 달라야 함
+* 동작 방식
+  ```mermaid
+  flowchart LR
+    subgraph Local
+      direction TB
+      t1[로컬 작업]
+      t2[로컬 RADT]
+      t3{수정되었는가?}
+      endpoint((끝))
+
+      t1-->|로컬 알고리즘|t2
+      t2-->t3
+      t3-->|No!|endpoint
+    end
+
+    subgraph Remote
+      direction TB
+      t4[원격 작업]
+      t5[원격 RADT]
+
+      t3-->|Yes!|t4
+      t4-->|원격 알고리즘|t5
+    end
+  ```
+
+다음은 RADT의 목록이다
+
+* RFA (fixed-size array)
+  * 고정된 요소 개수
+  * OPTYPE = {Write, Read}
+  * 실행 순서의 차이에 의한 불일치 발생
+* RHT (hash table)
+  * 해시 테이블을 기반으로 고유키를 해싱하여 슬롯 안의 공유된 객체에 접근
+  * OPTYPE = {Put, Remove, Read}
+  * RFA의 불일치에 더해, Put과 Remove가 슬롯을 동적으로 생성하거나 제거하므로 불일치가 발생
+  * 이를 해결하기 위해 객체 컨테이너를 실제로 제거하는 대신 보이지 않게 하는 Tombstone 개념이 필수적
+  * Tombstone을 사용하더라도 원격 알고리즘과 로컬 알고리즘이 같다면 불일치 발생
+* RGA (growable array)
+  * (지금까지의 연구들이 그랬기 때문에) 정수 인덱스로 객체에 접근하는 가변 길이 배열 (논문과 우리의 주요 관심사)
+  * OPTYPE = {Insert, Delete, Update, Read}
+  * RFA와 RHT의 불일치 문제를 동일하게 가지며, 여기에 작업 순서에 따라 객체 순서가 달라지거나 인덱스가 변경되어 의도하지 않은 작업이 되어버리는 불일치가 존재
+
+
+  
