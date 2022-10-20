@@ -1,5 +1,13 @@
 # CRDT
 
+## OT(Operational Transforms)
+* 중앙 서버를 이용해 동시 작업에서 데이터 일관성 문제를 해결하는 방법
+  1. 여러 클라이언트에서 동시에 생성된 작업들을 중앙 서버로 전송
+  1. 모인 작업들을 서버에서 순차적으로 실행
+  1. 각 작업을 변경된 상태에 맞춰 변환
+  1. 변환된 작업을 각 클라이언트에게 전달
+* 대표적으로 Google Doc, MS Office 등에 적용됨
+
 # List of CRDT Algorithms
 
 ## WOOT
